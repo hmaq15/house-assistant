@@ -1,14 +1,14 @@
 {
   "id": "/house-assistant/",
-  "name": "HOUSE - Personal AI Assistant",
-  "short_name": "HOUSE",
-  "description": "A space for everything that matters.",
+  "name": "AUREN — Personal AI Assistant",
+  "short_name": "AUREN",
+  "description": "AUREN — personal AI and home interface.",
   "start_url": "/house-assistant/",
   "scope": "/house-assistant/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#090a0e",
-  "theme_color": "#090a0e",
+  "background_color": "#08090b",
+  "theme_color": "#08090b",
   "icons": [
     {
       "src": "/house-assistant/icons/house-192.png",
