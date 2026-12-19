@@ -3,13 +3,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark"><meta name="description" content="AUREN — personal intelligence and home interface">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="icons/auren.svg">
-<link rel="stylesheet" href="styles.css?v=16"><title>AUREN</title></head>
+<link rel="stylesheet" href="styles.css?v=17"><title>AUREN</title></head>
 <body><div class="app-shell">
 <header class="topbar"><button class="icon-button menu" aria-label="Open navigation" id="menuButton"><span></span><span></span></button><span class="header-spacer"></span><button id="quiet" class="icon-button quiet" aria-label="Toggle quiet mode"><span class="quiet-ring"></span></button></header>
 <main id="main">
 <section class="page active home-page" id="home" aria-label="Home">
 <div class="home-stage">
-<div class="presence-art" aria-label="AUREN animated four-lobed luminous presence"><canvas id="presenceCanvas" class="presence-canvas" role="img" aria-label="Four-lobed translucent champagne-gold ribbon sculpture"></canvas></div>
+<div class="presence-art"><img class="presence-symbol" src="assets/auren-presence.webp?v=17" alt="AUREN luminous four-lobed ribbon emblem"></div>
 <div class="home-wordmark">A U R E N</div><p class="home-prompt">How can I help you today?</p>
 </div>
 <div class="home-lower"><form class="composer glass" id="composerForm"><button class="composer-add" type="button" aria-label="Add attachment">＋</button><div class="waveform" aria-hidden="true"><svg viewBox="0 0 360 54" preserveAspectRatio="none"><defs><linearGradient id="waveGold"><stop stop-color="#5a321d" stop-opacity="0"/><stop offset=".48" stop-color="#f5b66d"/><stop offset=".7" stop-color="#ffe0a8"/><stop offset="1" stop-color="#5a321d" stop-opacity="0"/></linearGradient></defs><path d="M4 31 C70 31 82 47 126 39 S190 7 237 18 S301 33 356 31" fill="none" stroke="url(#waveGold)" stroke-width="1.8"/><path d="M4 31 C70 31 82 47 126 39 S190 7 237 18 S301 33 356 31" fill="none" stroke="#e9a45b" stroke-opacity=".35" stroke-width="7" filter="blur(5px)"/></svg></div><input id="prompt" aria-label="Ask AUREN" placeholder="Ask AUREN anything…" autocomplete="off"><button class="composer-send" id="send" aria-label="Send message" type="submit">↑</button><button class="composer-mic" type="button" aria-label="Voice input"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"/></svg></button></form><div id="chat" aria-live="polite"></div></div>
@@ -28,4 +28,4 @@
 <button class="nav-create" data-page="create" aria-label="Create"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8c1.35 5.1 4.1 7.85 9.2 9.2-5.1 1.35-7.85 4.1-9.2 9.2-1.35-5.1-4.1-7.85-9.2-9.2 5.1-1.35 7.85-4.1 9.2-9.2Z"/></svg></button>
 <button class="nav-settings" data-page="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.1 14 4l2-.5 1.5 1.5-.5 2 1 2 2 .8v2.4l-2 .8-1 2 .5 2-1.5 1.5-2-.5-2 1-0.8 2h-2.4l-.8-2-2-1-2 .5-1.5-1.5.5-2-1-2-2-.8V9.8l2-.8 1-2-.5-2L6 5l2 .5 2-1 .8-1.4h2.4Z"/><circle cx="12" cy="11" r="3"/></svg></button>
 </nav><div id="toast" role="status" aria-live="polite"></div></div>
-<script src="app.js?v=16"></script></body></html>
+<script src="app.js?v=17"></script></body></html>
