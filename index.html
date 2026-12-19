@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08090b"><meta name="description" content="AUREN — personal AI and home interface">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/house.svg"><link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/auren.svg"><link rel="stylesheet" href="styles.css?v=6">
 <title>AUREN</title>
 </head>
 <body>
@@ -20,7 +20,7 @@
   <article class="glass light-panel">
     <div class="panel-head"><div><em>SMART LIGHTING</em><h2>RGB Control</h2><p id="connectionState" class="connection">● Not connected · interface preview</p></div><button id="lightPower" class="power" aria-label="Toggle light">⏻</button></div>
     <div class="light-target"><span class="light-dot" id="lightDot"></span><div><b id="lightName">Smart Life Bulb</b><small id="lightReadout">#A78BFA · 100% saturation · 75% brightness</small></div></div>
-    <div class="wheel-wrap"><canvas id="colorWheel" width="320" height="320" aria-label="Colour wheel. Drag to select a colour." role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="360" aria-label="Hue"></canvas><div class="wheel-center"><span id="selectedSwatch"></span><small>HUE</small><b id="hueValue">270°</b></div></div>
+    <div class="wheel-wrap"><canvas id="colorWheel" width="320" height="320" aria-label="Colour wheel. Drag to select a colour." role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="360" ></canvas><div class="wheel-center"><span id="selectedSwatch"></span><small>HUE</small><b id="hueValue">270°</b></div></div>
     <div class="control-block"><div class="control-label"><label for="hue">HUE</label><output id="hueSliderValue">270°</output></div><input id="hue" class="range hue-range" type="range" min="0" max="360" value="270"></div>
     <div class="control-block"><div class="control-label"><label for="saturation">SATURATION</label><output id="satValue">100%</output></div><input id="saturation" class="range saturation-range" type="range" min="0" max="100" value="100"></div>
     <div class="control-block"><div class="control-label"><label for="brightness">BRIGHTNESS</label><output id="brightValue">75%</output></div><input id="brightness" class="range brightness-range" type="range" min="1" max="100" value="75"></div>
@@ -36,5 +36,5 @@
 <section class="page" id="settings"><small>BOUNDARIES & CONTROL</small><h1>Settings</h1><article class="glass setting"><div><b>Quiet mode</b><small>AUREN stays silent except urgent alerts</small></div><input type="checkbox" id="quietSwitch"></article><article class="glass"><h3>About this build</h3><p>AUREN interface foundation · RGB lighting controls preview</p><small>AI and device integrations are not connected yet.</small></article></section>
 </main>
 <nav><button class="selected" data-page="home">⌂<small>Home</small></button><button data-page="memory">⌁<small>Memory</small></button><button data-page="devices">◉<small>Devices</small></button><button data-page="vision">◎<small>Vision</small></button><button data-page="settings">⚙<small>Settings</small></button></nav>
-<div id="toast" role="status"></div><script src="app.js"></script>
+<div id="toast" role="status"></div><script src="app.js?v=6"></script>
 </body></html>
