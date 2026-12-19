@@ -32,4 +32,87 @@ document.getElementById('lightPower').addEventListener('click',event=>{power=!po
 document.getElementById('applyLight').addEventListener('click',()=>{const detail={hue,saturation,brightness,color:toHex(hsvToRgb(hue,saturation,brightness)),power};window.dispatchEvent(new CustomEvent('auren:light-command',{detail}));notify('Colour updated in local preview');});
 document.getElementById('resetLight').addEventListener('click',()=>{hue=32;saturation=100;brightness=75;power=true;document.getElementById('lightPower').classList.remove('off');document.getElementById('lightDot').style.opacity='1';update();notify('Lighting preview reset');});
 update();
+
+/* AUREN Presence Engine — lightweight procedural translucent ribbon sculpture.
+   Inspired by the geometry, Fresnel and restrained lighting principles reviewed
+   in Hypercube / Hero Shader. It is purpose-built for the mobile home screen. */
+(function(){
+ const canvas=document.getElementById('presenceCanvas');
+ if(!canvas)return;
+ const ctx=canvas.getContext('2d',{alpha:true,desynchronized:true});
+ if(!ctx)return;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ let width=0,height=0,dpr=1,raf=0,visible=true,last=0,phase=0;
+ const TAU=Math.PI*2;
+ function resize(){
+   const rect=canvas.getBoundingClientRect();
+   dpr=Math.min(window.devicePixelRatio||1,1.5);
+   width=Math.max(1,rect.width);height=Math.max(1,rect.height);
+   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+   ctx.setTransform(dpr,0,0,dpr,0,0);
+   draw(0);
+ }
+ function ribbon(angle,phaseShift,now){
+   const cx=width/2,cy=height/2,scale=Math.min(width,height)*.39;
+   const breathe=1+Math.sin(now*.00042+phaseShift)*.012;
+   ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);ctx.scale(scale/180*breathe,scale/180*breathe);
+   // Folded petal: two asymmetric translucent surfaces meet at the luminous core.
+   const g=ctx.createLinearGradient(-18,-10,150,12);
+   g.addColorStop(0,'rgba(255,238,204,.04)');
+   g.addColorStop(.18,'rgba(255,225,181,.34)');
+   g.addColorStop(.43,'rgba(245,177,105,.15)');
+   g.addColorStop(.72,'rgba(255,232,196,.42)');
+   g.addColorStop(1,'rgba(105,57,32,.08)');
+   ctx.beginPath();
+   ctx.moveTo(0,0);
+   ctx.bezierCurveTo(25,-34,56,-112,112,-130);
+   ctx.bezierCurveTo(153,-144,181,-101,157,-58);
+   ctx.bezierCurveTo(129,-8,55,9,0,0);
+   ctx.closePath();
+   ctx.fillStyle=g;ctx.fill();
+   const edge=ctx.createLinearGradient(0,-125,160,-20);
+   edge.addColorStop(0,'rgba(255,244,221,.88)');
+   edge.addColorStop(.38,'rgba(255,191,119,.68)');
+   edge.addColorStop(.72,'rgba(255,225,184,.9)');
+   edge.addColorStop(1,'rgba(178,105,56,.22)');
+   ctx.strokeStyle=edge;ctx.lineWidth=1.25;ctx.shadowColor='rgba(246,165,91,.48)';ctx.shadowBlur=8;
+   ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(25,-34,56,-112,112,-130);ctx.bezierCurveTo(153,-144,181,-101,157,-58);ctx.stroke();
+   // Inner folded edge gives the lobe its twisted, woven appearance.
+   ctx.shadowBlur=4;ctx.strokeStyle='rgba(255,233,202,.55)';ctx.lineWidth=.75;
+   ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(58,-20,78,-72,112,-130);ctx.stroke();
+   ctx.restore();
+ }
+ function draw(now){
+   ctx.clearRect(0,0,width,height);
+   const cx=width/2,cy=height/2,r=Math.min(width,height)*.43;
+   // Subtle ambient halo, never a rectangular backdrop.
+   const halo=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+   halo.addColorStop(0,'rgba(229,151,77,.13)');halo.addColorStop(.48,'rgba(177,96,44,.045)');halo.addColorStop(1,'rgba(0,0,0,0)');
+   ctx.fillStyle=halo;ctx.fillRect(0,0,width,height);
+   // Four interwoven lobes; slight phase offsets create a dimensional weave.
+   ribbon(-Math.PI/2,0,now);ribbon(0,1.4,now);ribbon(Math.PI/2,2.8,now);ribbon(Math.PI,4.2,now);
+   // Fine circular motion trace, broken into two delicate arcs.
+   ctx.save();ctx.translate(cx,cy);ctx.rotate(-.24+Math.sin(now*.00013)*.018);
+   ctx.beginPath();ctx.ellipse(0,0,r*.99,r*.77,-.2,Math.PI*1.05,Math.PI*1.82);
+   ctx.strokeStyle='rgba(211,133,72,.25)';ctx.lineWidth=.65;ctx.shadowColor='#d58b4e';ctx.shadowBlur=5;ctx.stroke();
+   ctx.beginPath();ctx.ellipse(0,0,r*.99,r*.77,-.2,Math.PI*.05,Math.PI*.72);
+   ctx.strokeStyle='rgba(255,223,181,.18)';ctx.lineWidth=.7;ctx.stroke();ctx.restore();
+   // Four-point centre light.
+   const pulse=1+Math.sin(now*.0011)*.12;
+   const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,20*pulse);
+   glow.addColorStop(0,'rgba(255,247,224,1)');glow.addColorStop(.12,'rgba(255,206,137,.95)');glow.addColorStop(.38,'rgba(245,155,72,.22)');glow.addColorStop(1,'rgba(245,155,72,0)');
+   ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy,20*pulse,0,TAU);ctx.fill();
+   ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.PI/4);ctx.fillStyle='rgba(255,239,210,.94)';ctx.shadowColor='#ffb65f';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(0,-7*pulse);ctx.quadraticCurveTo(2,-2,7*pulse,0);ctx.quadraticCurveTo(2,2,0,7*pulse);ctx.quadraticCurveTo(-2,2,-7*pulse,0);ctx.quadraticCurveTo(-2,-2,0,-7*pulse);ctx.fill();ctx.restore();
+ }
+ function tick(t){raf=0;if(!visible||document.hidden)return;if(!last)last=t;if(t-last>=32){draw(t);last=t;}raf=requestAnimationFrame(tick);}
+ function start(){if(!raf&&!reduced.matches&&visible&&!document.hidden)raf=requestAnimationFrame(tick);else if(reduced.matches)draw(0);}
+ function stop(){if(raf){cancelAnimationFrame(raf);raf=0;}}
+ const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)start();else stop();},{threshold:.05});
+ observer.observe(canvas);
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+ reduced.addEventListener?.('change',()=>{if(reduced.matches){stop();draw(0);}else start();});
+ new ResizeObserver(resize).observe(canvas);
+ resize();start();
+})();
+
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(error=>console.error('AUREN service worker:',error)),{once:true});}
