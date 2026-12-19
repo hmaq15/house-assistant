@@ -1,40 +1,89 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#08090b"><meta name="description" content="AUREN — personal AI and home interface">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/auren.svg"><link rel="stylesheet" href="styles.css?v=6">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#030303">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="AUREN — personal intelligence and home interface">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/auren.svg">
+<link rel="stylesheet" href="styles.css?v=8">
 <title>AUREN</title>
 </head>
 <body>
-<header><button class="menu" aria-label="Menu">☰</button><div class="brand">AUREN</div><button id="quiet" aria-label="Quiet mode">◐</button></header>
-<main>
-<section class="page active" id="home">
-  <div class="hero"><small>YOUR PERSONAL INTELLIGENCE</small><div class="presence"><span></span><span></span><span></span><span></span></div><div class="word">AUREN</div><p>How can I help you today?</p></div>
-  <div class="glass composer"><button class="plus" aria-label="Add">＋</button><input id="prompt" placeholder="Ask AUREN anything…"><button id="send" aria-label="Send">↑</button></div><div id="chat"></div>
-  <div class="quick"><button class="glass tile" data-open="memory"><i>⌁</i><b>Memory</b></button><button class="glass tile" data-open="devices"><i>◉</i><b>Devices</b></button><button class="glass tile" data-open="vision"><i>◎</i><b>Vision</b></button><button class="glass tile" data-open="settings"><i>⚙</i><b>Settings</b></button></div>
+<div class="app-shell">
+<header class="topbar">
+  <button class="icon-button menu" aria-label="Open navigation" id="menuButton"><span></span><span></span></button>
+  <a class="brand" href="#home" aria-label="AUREN home">A U R E N</a>
+  <button id="quiet" class="icon-button quiet" aria-label="Toggle quiet mode"><span class="quiet-glyph">◐</span></button>
+</header>
+<main id="main">
+<section class="page active home-page" id="home" aria-label="Home">
+  <div class="home-stage">
+    <div class="presence-art" aria-label="AUREN intelligence presence">
+      <svg class="presence-orbit" viewBox="0 0 520 520" aria-hidden="true"><defs><linearGradient id="orbitGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0d3" stop-opacity="0"/><stop offset=".45" stop-color="#e7a65d"/><stop offset=".7" stop-color="#fff0d3"/><stop offset="1" stop-color="#a85b25" stop-opacity="0"/></linearGradient></defs><ellipse cx="260" cy="260" rx="218" ry="158" transform="rotate(-38 260 260)" fill="none" stroke="url(#orbitGold)" stroke-width="1.1"/></svg>
+      <svg class="presence-symbol" viewBox="0 0 360 360" role="img" aria-label="AUREN four-lobed luminous emblem">
+        <defs>
+          <radialGradient id="petalFill"><stop stop-color="#fff0d6" stop-opacity=".02"/><stop offset=".65" stop-color="#d98a43" stop-opacity=".08"/><stop offset="1" stop-color="#f4c58b" stop-opacity=".2"/></radialGradient>
+          <linearGradient id="petalStroke" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff7e9"/><stop offset=".35" stop-color="#d88d4b"/><stop offset=".7" stop-color="#fff0d1"/><stop offset="1" stop-color="#8b4b25"/></linearGradient>
+          <filter id="glow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <g fill="url(#petalFill)" stroke="url(#petalStroke)" stroke-width="1.45" filter="url(#glow)">
+          <path class="petal p1" d="M180 174 C140 146 112 111 124 76 C136 39 170 20 180 20 C190 20 224 39 236 76 C248 111 220 146 180 174Z"/>
+          <path class="petal p2" d="M186 180 C214 140 249 112 284 124 C321 136 340 170 340 180 C340 190 321 224 284 236 C249 248 214 220 186 180Z"/>
+          <path class="petal p3" d="M180 186 C220 214 248 249 236 284 C224 321 190 340 180 340 C170 340 136 321 124 284 C112 249 140 214 180 186Z"/>
+          <path class="petal p4" d="M174 180 C146 220 111 248 76 236 C39 224 20 190 20 180 C20 170 39 136 76 124 C111 112 146 140 174 180Z"/>
+        </g>
+        <path d="M180 157 C193 168 199 174 210 180 C199 186 193 192 180 203 C167 192 161 186 150 180 C161 174 167 168 180 157Z" fill="#ffe5bd" opacity=".92" filter="url(#glow)"/>
+      </svg>
+    </div>
+    <div class="home-wordmark">A U R E N</div>
+    <p class="home-prompt">How can I help you today?</p>
+  </div>
+  <div class="home-lower">
+    <form class="composer glass" id="composerForm">
+      <button class="composer-add" type="button" aria-label="Add attachment">＋</button>
+      <input id="prompt" aria-label="Ask AUREN" placeholder="Ask AUREN anything…" autocomplete="off">
+      <button class="composer-send" id="send" aria-label="Send message" type="submit">↑</button>
+    </form>
+    <div id="chat" aria-live="polite"></div>
+  </div>
 </section>
-<section class="page" id="memory"><small>PERSONAL CONTEXT</small><h1>Memory</h1><article class="glass"><em>FOUNDATION</em><h2>Memory is not connected yet</h2><p>Future memories will have a source, date, confidence and controls to correct or delete them.</p></article></section>
+<section class="page" id="memory">
+  <div class="section-intro"><small>PERSONAL CONTEXT</small><h1>Memory</h1><p>A considered space for the things AUREN should remember.</p></div>
+  <article class="glass feature-card"><span class="eyebrow">FOUNDATION</span><h2>Memory, with intention.</h2><p>Personal memory isn't connected yet. When enabled, saved context will be transparent, reviewable and under your control.</p><div class="status-line"><i></i> Awaiting memory connection</div></article>
+</section>
 <section class="page" id="devices">
-  <small>YOUR ENVIRONMENT</small><h1>Devices</h1><p>Control your connected home from one place.</p>
+  <div class="section-intro"><small>YOUR ENVIRONMENT</small><h1>Devices</h1><p>Thoughtful control over the space around you.</p></div>
   <article class="glass light-panel">
-    <div class="panel-head"><div><em>SMART LIGHTING</em><h2>RGB Control</h2><p id="connectionState" class="connection">● Not connected · interface preview</p></div><button id="lightPower" class="power" aria-label="Toggle light">⏻</button></div>
-    <div class="light-target"><span class="light-dot" id="lightDot"></span><div><b id="lightName">Smart Life Bulb</b><small id="lightReadout">#A78BFA · 100% saturation · 75% brightness</small></div></div>
-    <div class="wheel-wrap"><canvas id="colorWheel" width="320" height="320" aria-label="Colour wheel. Drag to select a colour." role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="360" ></canvas><div class="wheel-center"><span id="selectedSwatch"></span><small>HUE</small><b id="hueValue">270°</b></div></div>
-    <div class="control-block"><div class="control-label"><label for="hue">HUE</label><output id="hueSliderValue">270°</output></div><input id="hue" class="range hue-range" type="range" min="0" max="360" value="270"></div>
+    <div class="panel-head"><div><span class="eyebrow">SMART LIGHTING</span><h2>Ambient light</h2><p id="connectionState" class="connection"><i></i> Preview · not connected</p></div><button id="lightPower" class="power" aria-label="Toggle light power">⏻</button></div>
+    <div class="light-target"><span class="light-dot" id="lightDot"></span><div><b id="lightName">Smart Life Bulb</b><small id="lightReadout">#D8A66C · 100% saturation · 75% brightness</small></div></div>
+    <div class="wheel-wrap"><canvas id="colorWheel" width="400" height="400" aria-label="Colour wheel. Drag to select a colour." role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="360" aria-valuenow="32"></canvas><div class="wheel-center"><span id="selectedSwatch"></span><small>SELECTED TONE</small></div></div>
+    <div class="control-block"><div class="control-label"><label for="hue">HUE</label><output id="hueSliderValue">32°</output></div><input id="hue" class="range hue-range" type="range" min="0" max="359" value="32"></div>
     <div class="control-block"><div class="control-label"><label for="saturation">SATURATION</label><output id="satValue">100%</output></div><input id="saturation" class="range saturation-range" type="range" min="0" max="100" value="100"></div>
     <div class="control-block"><div class="control-label"><label for="brightness">BRIGHTNESS</label><output id="brightValue">75%</output></div><input id="brightness" class="range brightness-range" type="range" min="1" max="100" value="75"></div>
-    <div class="light-actions"><button id="applyLight" class="primary">Apply colour</button><button id="resetLight" class="secondary">Reset</button></div>
-    <p class="fineprint">Controls currently preview locally in this app. Bulb commands will become live when the Smart Life / Home Assistant connection is configured.</p>
+    <div class="light-actions"><button id="applyLight" class="primary" type="button">Apply colour</button><button id="resetLight" class="secondary" type="button">Reset</button></div>
+    <p class="fineprint">Local preview only. Your Smart Life bulbs remain paired as they are; live control needs a secure device bridge.</p>
   </article>
-  <article class="glass device"><b>Smart Life / Tuya</b><span>AWAITING CONNECTION</span><small>Your existing bulbs remain paired in Smart Life and Google Home.</small></article>
-  <article class="glass device"><b>Camera · V380 Pro</b><span>PLANNED</span><small>Connection not configured</small></article>
-  <article class="glass device"><b>EZVIZ DL05</b><span>PLANNED</span><small>Connection not configured</small></article>
-  <article class="glass device"><b>Zero Regal watch</b><span>PLANNED</span><small>Connection not configured</small></article>
+  <article class="glass device"><div class="device-icon">⌁</div><div><b>Smart Life / Tuya</b><span>AWAITING CONNECTION</span><small>Existing bulbs remain paired in Smart Life and Google Home.</small></div><span class="device-chevron">›</span></article>
+  <article class="glass device"><div class="device-icon">◉</div><div><b>Vision camera</b><span>PLANNED</span><small>V380 Pro · connection not configured.</small></div><span class="device-chevron">›</span></article>
+  <article class="glass device"><div class="device-icon">⌑</div><div><b>Door access</b><span>PLANNED</span><small>EZVIZ DL05 · connection not configured.</small></div><span class="device-chevron">›</span></article>
+  <article class="glass device"><div class="device-icon">◌</div><div><b>Wearable</b><span>PLANNED</span><small>Zero Regal · connection not configured.</small></div><span class="device-chevron">›</span></article>
 </section>
-<section class="page" id="vision"><small>VISUAL INTELLIGENCE</small><h1>Vision</h1><article class="glass"><em>PRIVACY FIRST</em><h2>Camera connection inactive</h2><p>Live perception will be connected only after its local interface is verified. No footage archive by default.</p></article></section>
-<section class="page" id="settings"><small>BOUNDARIES & CONTROL</small><h1>Settings</h1><article class="glass setting"><div><b>Quiet mode</b><small>AUREN stays silent except urgent alerts</small></div><input type="checkbox" id="quietSwitch"></article><article class="glass"><h3>About this build</h3><p>AUREN interface foundation · RGB lighting controls preview</p><small>AI and device integrations are not connected yet.</small></article></section>
+<section class="page" id="vision"><div class="section-intro"><small>VISUAL INTELLIGENCE</small><h1>Vision</h1><p>Awareness, only when you choose to enable it.</p></div><article class="glass feature-card"><span class="eyebrow">PRIVACY FIRST</span><h2>See what matters.</h2><p>Camera connection is inactive. Live perception will only be enabled after its local interface is verified.</p><div class="status-line"><i></i> No camera stream connected</div></article></section>
+<section class="page" id="create"><div class="section-intro"><small>TOOLS & CREATION</small><h1>Create</h1><p>A space for ideas, actions and things worth making.</p></div><article class="glass feature-card"><span class="eyebrow">CREATIVE STUDIO</span><h2>Make something.</h2><p>Creative tools and connected workflows will appear here as they become available.</p><div class="status-line"><i></i> Creative services not connected</div></article></section>
+<section class="page" id="settings"><div class="section-intro"><small>BOUNDARIES & CONTROL</small><h1>Settings</h1><p>Your preferences, your rules.</p></div><article class="glass setting"><div><b>Quiet mode</b><small>AUREN stays silent except urgent alerts.</small></div><input type="checkbox" id="quietSwitch" aria-label="Quiet mode"></article><article class="glass feature-card"><span class="eyebrow">ABOUT AUREN</span><h2>Personal intelligence.</h2><p>Interface foundation · local lighting preview. AI and device integrations are not connected yet.</p></article></section>
 </main>
-<nav><button class="selected" data-page="home">⌂<small>Home</small></button><button data-page="memory">⌁<small>Memory</small></button><button data-page="devices">◉<small>Devices</small></button><button data-page="vision">◎<small>Vision</small></button><button data-page="settings">⚙<small>Settings</small></button></nav>
-<div id="toast" role="status"></div><script src="app.js?v=6"></script>
+<nav class="bottom-nav" aria-label="Main navigation">
+  <button class="selected" data-page="home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11.2 12 4l9 7.2M5.5 10v10h13V10"/></svg><small>Home</small></button>
+  <button data-page="memory" aria-label="Memory"><svg viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 5 9 5 9-5M3 18l9 5 9-5"/></svg><small>Memory</small></button>
+  <button data-page="devices" aria-label="Devices"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="12" height="14" rx="1.5"/><rect x="9" y="8" width="12" height="13" rx="1.5"/></svg><small>Devices</small></button>
+  <button data-page="vision" aria-label="Vision"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><small>Vision</small></button>
+  <button data-page="create" aria-label="Create"><svg viewBox="0 0 24 24"><path d="M12 2.5c1.3 5 4.5 8.2 9.5 9.5-5 1.3-8.2 4.5-9.5 9.5-1.3-5-4.5-8.2-9.5-9.5 5-1.3 8.2-4.5 9.5-9.5Z"/></svg><small>Create</small></button>
+  <button data-page="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 13.5 1.1.9-1.5 2.6-1.4-.5a7.8 7.8 0 0 1-1.6.9l-.3 1.5h-3l-.4-1.5a7.8 7.8 0 0 1-1.6-.9l-1.4.5-1.5-2.6 1.1-.9a7.5 7.5 0 0 1 0-1.9l-1.1-.9 1.5-2.6 1.4.5a7.8 7.8 0 0 1 1.6-.9l.4-1.5h3l.3 1.5a7.8 7.8 0 0 1 1.6.9l1.4-.5 1.5 2.6-1.1.9a7.5 7.5 0 0 1 0 1.9Z"/></svg><small>Settings</small></button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="app.js?v=8"></script>
 </body></html>
