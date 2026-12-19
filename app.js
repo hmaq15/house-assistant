@@ -33,86 +33,52 @@ document.getElementById('applyLight').addEventListener('click',()=>{const detail
 document.getElementById('resetLight').addEventListener('click',()=>{hue=32;saturation=100;brightness=75;power=true;document.getElementById('lightPower').classList.remove('off');document.getElementById('lightDot').style.opacity='1';update();notify('Lighting preview reset');});
 update();
 
-/* AUREN Presence Engine — lightweight procedural translucent ribbon sculpture.
-   Inspired by the geometry, Fresnel and restrained lighting principles reviewed
-   in Hypercube / Hero Shader. It is purpose-built for the mobile home screen. */
+/* AUREN Presence Engine v2 — continuous 3D ribbon mesh, custom WebGL. */
 (function(){
- const canvas=document.getElementById('presenceCanvas');
- if(!canvas)return;
- const ctx=canvas.getContext('2d',{alpha:true,desynchronized:true});
- if(!ctx)return;
+ const canvas=document.getElementById('presenceCanvas'); if(!canvas)return;
+ const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false,preserveDrawingBuffer:false})||canvas.getContext('experimental-webgl',{alpha:true,antialias:true});
+ if(!gl){canvas.classList.add('presence-fallback');return;}
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
- let width=0,height=0,dpr=1,raf=0,visible=true,last=0,phase=0;
- const TAU=Math.PI*2;
- function resize(){
-   const rect=canvas.getBoundingClientRect();
-   dpr=Math.min(window.devicePixelRatio||1,1.5);
-   width=Math.max(1,rect.width);height=Math.max(1,rect.height);
-   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
-   ctx.setTransform(dpr,0,0,dpr,0,0);
-   draw(0);
+ const VS='attribute vec3 aPosition;attribute vec3 aNormal;uniform mat4 uMVP;uniform mat4 uModel;varying vec3 vNormal;varying vec3 vPosition;void main(){vec4 p=uModel*vec4(aPosition,1.0);vPosition=p.xyz;vNormal=normalize(mat3(uModel)*aNormal);gl_Position=uMVP*vec4(aPosition,1.0);}';
+ const FS='precision mediump float;varying vec3 vNormal;varying vec3 vPosition;uniform vec3 uLight;uniform float uOpacity;void main(){vec3 N=normalize(vNormal);vec3 V=normalize(vec3(0.0,0.0,3.2)-vPosition);vec3 L=normalize(uLight-vPosition);float diff=max(dot(N,L),0.0);float fres=pow(1.0-max(dot(N,V),0.0),2.1);float spec=pow(max(dot(reflect(-L,N),V),0.0),42.0);float rim=pow(1.0-abs(dot(N,V)),3.0);vec3 gold=vec3(0.72,0.39,0.19);vec3 champagne=vec3(1.0,0.86,0.65);vec3 col=mix(gold,champagne,clamp(diff*.72+spec*.8+fres*.42,0.0,1.0));col+=vec3(1.0,.48,.16)*rim*.23;float alpha=uOpacity*(.19+diff*.36+fres*.48+spec*.42);gl_FragColor=vec4(col,clamp(alpha,0.0,.94));}';
+ function shader(type,src){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));return sh;}
+ let program;try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,VS));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,FS));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));}catch(e){console.error('AUREN WebGL:',e);canvas.classList.add('presence-fallback');return;}
+ gl.useProgram(program);
+ // One continuous closed ribbon. Its centreline follows a four-lobed rose knot;
+ // the z excursion and cross-width twist create genuine over/under crossings.
+ const T=512,W=24,positions=[],normals=[],indices=[];
+ function point(t,v){
+   const r=1.04*Math.cos(2*t),x=r*Math.cos(t),y=r*Math.sin(t);
+   const z=.29*Math.sin(2*t)+.12*Math.sin(4*t);
+   const eps=.001,rr=1.04*Math.cos(2*(t+eps)),xx=rr*Math.cos(t+eps),yy=rr*Math.sin(t+eps);
+   let tx=xx-x,ty=yy-y,tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
+   const twist=Math.sin(t*2.0)*.72;
+   const nx=-ty*Math.cos(twist),ny=tx*Math.cos(twist),nz=Math.sin(twist);
+   const width=.19*Math.sin(Math.PI*Math.min(1,Math.max(0,(Math.sin(t*2)+1)*.5))*.55)+.095;
+   return [x+nx*v*width,y+ny*v*width,z+nz*v*width];
  }
- function ribbon(angle,phaseShift,now){
-   const cx=width/2,cy=height/2,scale=Math.min(width,height)*.39;
-   const breathe=1+Math.sin(now*.00042+phaseShift)*.012;
-   ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);ctx.scale(scale/180*breathe,scale/180*breathe);
-   // Folded petal: two asymmetric translucent surfaces meet at the luminous core.
-   const g=ctx.createLinearGradient(-18,-10,150,12);
-   g.addColorStop(0,'rgba(255,238,204,.04)');
-   g.addColorStop(.18,'rgba(255,225,181,.34)');
-   g.addColorStop(.43,'rgba(245,177,105,.15)');
-   g.addColorStop(.72,'rgba(255,232,196,.42)');
-   g.addColorStop(1,'rgba(105,57,32,.08)');
-   ctx.beginPath();
-   ctx.moveTo(0,0);
-   ctx.bezierCurveTo(25,-34,56,-112,112,-130);
-   ctx.bezierCurveTo(153,-144,181,-101,157,-58);
-   ctx.bezierCurveTo(129,-8,55,9,0,0);
-   ctx.closePath();
-   ctx.fillStyle=g;ctx.fill();
-   const edge=ctx.createLinearGradient(0,-125,160,-20);
-   edge.addColorStop(0,'rgba(255,244,221,.88)');
-   edge.addColorStop(.38,'rgba(255,191,119,.68)');
-   edge.addColorStop(.72,'rgba(255,225,184,.9)');
-   edge.addColorStop(1,'rgba(178,105,56,.22)');
-   ctx.strokeStyle=edge;ctx.lineWidth=1.25;ctx.shadowColor='rgba(246,165,91,.48)';ctx.shadowBlur=8;
-   ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(25,-34,56,-112,112,-130);ctx.bezierCurveTo(153,-144,181,-101,157,-58);ctx.stroke();
-   // Inner folded edge gives the lobe its twisted, woven appearance.
-   ctx.shadowBlur=4;ctx.strokeStyle='rgba(255,233,202,.55)';ctx.lineWidth=.75;
-   ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(58,-20,78,-72,112,-130);ctx.stroke();
-   ctx.restore();
- }
- function draw(now){
-   ctx.clearRect(0,0,width,height);
-   const cx=width/2,cy=height/2,r=Math.min(width,height)*.43;
-   // Subtle ambient halo, never a rectangular backdrop.
-   const halo=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
-   halo.addColorStop(0,'rgba(229,151,77,.13)');halo.addColorStop(.48,'rgba(177,96,44,.045)');halo.addColorStop(1,'rgba(0,0,0,0)');
-   ctx.fillStyle=halo;ctx.fillRect(0,0,width,height);
-   // Four interwoven lobes; slight phase offsets create a dimensional weave.
-   ribbon(-Math.PI/2,0,now);ribbon(0,1.4,now);ribbon(Math.PI/2,2.8,now);ribbon(Math.PI,4.2,now);
-   // Fine circular motion trace, broken into two delicate arcs.
-   ctx.save();ctx.translate(cx,cy);ctx.rotate(-.24+Math.sin(now*.00013)*.018);
-   ctx.beginPath();ctx.ellipse(0,0,r*.99,r*.77,-.2,Math.PI*1.05,Math.PI*1.82);
-   ctx.strokeStyle='rgba(211,133,72,.25)';ctx.lineWidth=.65;ctx.shadowColor='#d58b4e';ctx.shadowBlur=5;ctx.stroke();
-   ctx.beginPath();ctx.ellipse(0,0,r*.99,r*.77,-.2,Math.PI*.05,Math.PI*.72);
-   ctx.strokeStyle='rgba(255,223,181,.18)';ctx.lineWidth=.7;ctx.stroke();ctx.restore();
-   // Four-point centre light.
-   const pulse=1+Math.sin(now*.0011)*.12;
-   const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,20*pulse);
-   glow.addColorStop(0,'rgba(255,247,224,1)');glow.addColorStop(.12,'rgba(255,206,137,.95)');glow.addColorStop(.38,'rgba(245,155,72,.22)');glow.addColorStop(1,'rgba(245,155,72,0)');
-   ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy,20*pulse,0,TAU);ctx.fill();
-   ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.PI/4);ctx.fillStyle='rgba(255,239,210,.94)';ctx.shadowColor='#ffb65f';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(0,-7*pulse);ctx.quadraticCurveTo(2,-2,7*pulse,0);ctx.quadraticCurveTo(2,2,0,7*pulse);ctx.quadraticCurveTo(-2,2,-7*pulse,0);ctx.quadraticCurveTo(-2,-2,0,-7*pulse);ctx.fill();ctx.restore();
- }
- function tick(t){raf=0;if(!visible||document.hidden)return;if(!last)last=t;if(t-last>=32){draw(t);last=t;}raf=requestAnimationFrame(tick);}
- function start(){if(!raf&&!reduced.matches&&visible&&!document.hidden)raf=requestAnimationFrame(tick);else if(reduced.matches)draw(0);}
+ for(let i=0;i<=T;i++){const t=i/T*Math.PI*2;for(let j=0;j<=W;j++){const v=j/W*2-1;positions.push(...point(t,v));}}
+ for(let i=0;i<T;i++)for(let j=0;j<W;j++){const a=i*(W+1)+j,b=a+W+1;indices.push(a,b,a+1,b,b+1,a+1);}
+ const accum=new Float32Array(positions.length);
+ for(let k=0;k<indices.length;k+=3){const ia=indices[k]*3,ib=indices[k+1]*3,ic=indices[k+2]*3;const ax=positions[ib]-positions[ia],ay=positions[ib+1]-positions[ia+1],az=positions[ib+2]-positions[ia+2],bx=positions[ic]-positions[ia],by=positions[ic+1]-positions[ia+1],bz=positions[ic+2]-positions[ia+2];const nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;for(const q of [ia,ib,ic]){accum[q]+=nx;accum[q+1]+=ny;accum[q+2]+=nz;}}
+ for(let i=0;i<accum.length;i+=3){const l=Math.hypot(accum[i],accum[i+1],accum[i+2])||1;normals.push(accum[i]/l,accum[i+1]/l,accum[i+2]/l);}
+ const pb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(positions),gl.STATIC_DRAW);
+ const nb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,nb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(normals),gl.STATIC_DRAW);
+ const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);
+ const posLoc=gl.getAttribLocation(program,'aPosition'),normLoc=gl.getAttribLocation(program,'aNormal');
+ gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.enableVertexAttribArray(posLoc);gl.vertexAttribPointer(posLoc,3,gl.FLOAT,false,0,0);
+ gl.bindBuffer(gl.ARRAY_BUFFER,nb);gl.enableVertexAttribArray(normLoc);gl.vertexAttribPointer(normLoc,3,gl.FLOAT,false,0,0);
+ const mvpLoc=gl.getUniformLocation(program,'uMVP'),modelLoc=gl.getUniformLocation(program,'uModel'),lightLoc=gl.getUniformLocation(program,'uLight'),opacityLoc=gl.getUniformLocation(program,'uOpacity');
+ function mat(rx,ry,aspect){const c=Math.cos,s=Math.sin;const cx=c(rx),sx=s(rx),cy=c(ry),sy=s(ry);const model=[cy,0,-sy,0,sx*sy,cx,sx*cy,0,cx*sy,-sx,cx*cy,0,0,0,0,1];const f=1.8,near=.1,far=10,proj=[f/aspect,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,(2*far*near)/(near-far),0];const view=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,-3.25,1];function mul(a,b){const o=new Array(16);for(let r=0;r<4;r++)for(let c=0;c<4;c++){o[c*4+r]=0;for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];}return o;}return {model,mvp:mul(proj,mul(view,model))};}
+ let width=1,height=1,raf=0,visible=true,last=0,rotation=0;
+ function resize(){const r=canvas.getBoundingClientRect();const dpr=Math.min(devicePixelRatio||1,1.5);width=Math.max(1,Math.round(r.width*dpr));height=Math.max(1,Math.round(r.height*dpr));canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height);render(0);}
+ function render(t){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);const angle=reduced.matches?0:Math.sin(t*.00012)*.045;const m=mat(.16+Math.sin(t*.00018)*.025,angle,width/height);gl.uniformMatrix4fv(mvpLoc,false,new Float32Array(m.mvp));gl.uniformMatrix4fv(modelLoc,false,new Float32Array(m.model));gl.uniform3f(lightLoc,-1.2,1.6,2.1);gl.uniform1f(opacityLoc,.96);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);}
+ function tick(t){raf=0;if(!visible||document.hidden)return;if(!last||t-last>32){render(t);last=t;}raf=requestAnimationFrame(tick);}
+ function start(){if(!raf&&visible&&!document.hidden&&!reduced.matches)raf=requestAnimationFrame(tick);else if(reduced.matches)render(0);}
  function stop(){if(raf){cancelAnimationFrame(raf);raf=0;}}
- const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)start();else stop();},{threshold:.05});
- observer.observe(canvas);
+ const observer=new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)start();else stop();},{threshold:.05});observer.observe(canvas);
  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
- reduced.addEventListener?.('change',()=>{if(reduced.matches){stop();draw(0);}else start();});
- new ResizeObserver(resize).observe(canvas);
- resize();start();
+ reduced.addEventListener?.('change',()=>{if(reduced.matches){stop();render(0);}else start();});
+ new ResizeObserver(resize).observe(canvas);resize();start();
 })();
-
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(error=>console.error('AUREN service worker:',error)),{once:true});}
