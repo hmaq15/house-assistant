@@ -43,3 +43,14 @@ main{padding-top:64px}.page{display:none;width:100%;max-width:560px;margin:0 aut
 .bottom-nav button.selected{color:#f0c995;filter:drop-shadow(0 0 7px rgba(219,151,83,.72))}
 .bottom-nav button.selected:before{content:"";position:absolute;inset:-4px -6px;border-radius:50%;background:radial-gradient(circle,rgba(199,125,57,.18),rgba(199,125,57,0) 70%);z-index:-1}
 @media(max-height:760px){.presence-art{width:min(82vw,400px);height:min(82vw,400px);max-height:42dvh}}
+
+/* Presence Engine canvas: transparent, responsive, DPR capped in renderer. */
+.presence-art{width:min(88vw,520px);height:min(88vw,520px);max-height:47dvh;position:relative;isolation:isolate;overflow:visible}
+.presence-canvas{display:block;width:100%;height:100%;background:transparent;touch-action:pan-y}
+.presence-art:before{content:none}
+.bottom-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));justify-items:center;justify-content:stretch;gap:0;padding-left:clamp(14px,5vw,30px);padding-right:clamp(14px,5vw,30px)}
+.bottom-nav button{width:48px;min-width:0;height:50px;display:grid;place-items:center;padding:0}
+.bottom-nav button svg{width:29px;height:29px;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.bottom-nav button.selected{color:#f2c58e}
+.bottom-nav button.selected:before{width:60px;height:60px;inset:50% auto auto 50%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(214,139,72,.25),rgba(214,139,72,.08) 40%,transparent 72%);filter:blur(5px)}
+@media(max-height:760px){.presence-art{width:min(80vw,400px);height:min(80vw,400px);max-height:41dvh}}
