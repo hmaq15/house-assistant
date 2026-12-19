@@ -11,7 +11,7 @@ setQuietInitial();
 function setQuietInitial(){const enabled=localStorage.getItem('aurenQuiet')==='1';quietSwitch.checked=enabled;quietButton.classList.toggle('is-quiet',enabled);}
 quietButton.addEventListener('click',()=>setQuiet(!quietSwitch.checked));
 quietSwitch.addEventListener('change',()=>setQuiet(quietSwitch.checked));
-const composer=document.getElementById('composerForm'),promptInput=document.getElementById('prompt');
+const composer=document.getElementById('composerForm'),promptInput=document.getElementById('prompt');composer.addEventListener('click',event=>{if(!event.target.closest('button'))promptInput.focus()});document.querySelector('.composer-mic')?.addEventListener('click',()=>notify('Voice input is not connected yet.'));
 composer.addEventListener('submit',event=>{event.preventDefault();const value=promptInput.value.trim();if(!value)return;const user=document.createElement('div'),reply=document.createElement('div');user.className='bubble user';user.textContent=value;reply.className='bubble house';reply.textContent='AUREN’s AI service is not connected yet. Your message has not been sent to an AI service.';document.getElementById('chat').append(user,reply);promptInput.value='';});
 const canvas=document.getElementById('colorWheel'),ctx=canvas.getContext('2d',{alpha:true}),hueSlider=document.getElementById('hue'),satSlider=document.getElementById('saturation'),brightSlider=document.getElementById('brightness');
 let hue=32,saturation=100,brightness=75,power=true,dragging=false;
