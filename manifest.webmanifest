@@ -1,8 +1,8 @@
 {
   "id": "/house-assistant/",
-  "name": "AUREN — Personal AI Assistant",
+  "name": "AUREN",
   "short_name": "AUREN",
-  "description": "AUREN — personal AI and home interface.",
+  "description": "AUREN — personal intelligence and home interface.",
   "start_url": "/house-assistant/",
   "scope": "/house-assistant/",
   "display": "standalone",
@@ -11,14 +11,10 @@
   "theme_color": "#08090b",
   "icons": [
     {
-      "src": "/house-assistant/icons/house-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "/house-assistant/icons/house-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
+      "src": "/house-assistant/icons/auren.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }
