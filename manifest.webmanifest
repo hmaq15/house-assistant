@@ -7,8 +7,8 @@
   "scope": "/house-assistant/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#08090b",
-  "theme_color": "#08090b",
+  "background_color": "#030303",
+  "theme_color": "#030303",
   "icons": [
     {
       "src": "/house-assistant/icons/auren.svg",
