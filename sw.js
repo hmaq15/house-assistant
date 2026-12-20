@@ -1,5 +1,5 @@
-const CACHE_NAME='auren-pwa-v17';
-const CORE=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./icons/auren.svg'];
+const CACHE_NAME='auren-pwa-v18';
+const CORE=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./icons/auren.svg','./assets/auren-presence.png'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(CORE)));self.skipWaiting()});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('auren-pwa-')&&key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',event=>{const q=event.request;if(q.method!=='GET')return;const u=new URL(q.url);if(u.origin!==self.location.origin)return;const critical=q.mode==='navigate'||/\\.(?:html|js|css)$/.test(u.pathname);if(critical){event.respondWith(fetch(q,{cache:'no-store'}).catch(()=>caches.match(q).then(x=>x||caches.match('./index.html'))));return;}event.respondWith(caches.match(q).then(x=>x||fetch(q)));});
